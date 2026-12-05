@@ -29,6 +29,18 @@ private struct LCTabBarVisibility: ViewModifier {
 }
 
 // A restrained press response shared by SwiftUI controls across LiveContainer.
+private struct LCTabBarMaterialModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 16.0, *) {
+            content
+                .toolbarBackground(.ultraThinMaterial, for: .tabBar)
+                .toolbarBackground(.visible, for: .tabBar)
+        } else {
+            content
+        }
+    }
+}
+
 private struct LCMotionButtonStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -81,6 +93,7 @@ struct LCTabView: View {
                 .tag(LCTabIdentifier.settings)
         }
         .modifier(LCTabBarVisibility(isHidden: hasOpenContainerApp))
+        .modifier(LCTabBarMaterialModifier())
         .buttonStyle(LCMotionButtonStyle())
         .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.86), value: sharedModel.selectedTab)
         .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.84), value: hasOpenContainerApp)
@@ -96,7 +109,11 @@ struct LCTabView: View {
             }
         }
         .tint(.blue)
-        .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
+        .background {
+            Color(uiColor: .systemGroupedBackground)
+                .ignoresSafeArea()
+        }
+        .preferredColorScheme(nil)
         .sheet(isPresented: $showHiddenSources) {
             NavigationView {
                 LCSourcesView()
