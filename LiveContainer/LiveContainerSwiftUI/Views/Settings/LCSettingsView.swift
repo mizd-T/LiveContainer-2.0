@@ -121,7 +121,7 @@ struct LCSettingsView: View {
                         Spacer(minLength: 6)
                         Text(certificateDataFound ? "证书就绪" : "待配置")
                             .font(.caption2.weight(.semibold))
-                            .foregroundStyle(certificateDataFound ? .green : .secondary)
+                            .foregroundStyle(certificateDataFound ? Color.green : Color.secondary)
                             .padding(.horizontal, 9)
                             .padding(.vertical, 6)
                             .background(
