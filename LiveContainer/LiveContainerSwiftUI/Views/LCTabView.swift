@@ -364,6 +364,7 @@ struct LCHomeView: View {
     var body: some View {
         NavigationView {
             List {
+                homeOverview
                 quickActions
                 quickLaunch
                 if #available(iOS 16.0, *) {
@@ -371,6 +372,8 @@ struct LCHomeView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(Color(uiColor: .systemGroupedBackground))
             .opacity(hasShownContent || reduceMotion ? 1 : 0)
             .offset(y: hasShownContent || reduceMotion ? 0 : 8)
             .onAppear {
@@ -399,26 +402,105 @@ struct LCHomeView: View {
         .navigationViewStyle(StackNavigationViewStyle())
     }
 
-    private var quickActions: some View {
-        Section("快速操作") {
-            Button {
-                openAppList(action: .chooseIPA)
-            } label: {
-                Label("导入 IPA", systemImage: "square.and.arrow.down")
-            }
+    private var homeOverview: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .center, spacing: 12) {
+                    Image(systemName: "square.stack.3d.up.fill")
+                        .font(.system(size: 23, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 48, height: 48)
+                        .background(
+                            LinearGradient(
+                                colors: [Color.blue, Color.purple.opacity(0.88)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            in: RoundedRectangle(cornerRadius: 15, style: .continuous)
+                        )
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("签名与运行中心")
+                            .font(.title3.weight(.bold))
+                            .foregroundStyle(.primary)
+                        Text("SideStore + LiveContainer")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(.green)
+                        .accessibilityLabel("应用中心已就绪")
+                }
 
-            Button {
-                openAppList(action: .installFromURL)
-            } label: {
-                Label("在线安装", systemImage: "link")
+                HStack(spacing: 8) {
+                    Label("\(sharedModel.apps.count) 个应用", systemImage: "square.grid.2x2")
+                    Spacer()
+                    Text("快速管理与启动")
+                }
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.secondary)
             }
-
-            Button {
-                openAppList(action: .openBrowser)
-            } label: {
-                Label("内置浏览器", systemImage: "safari")
-            }
+            .padding(.vertical, 7)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 16))
         }
+    }
+
+    private var quickActions: some View {
+        Section {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                homeActionCard(title: "导入 IPA", subtitle: "从文件安装", symbol: "square.and.arrow.down.fill", tint: .blue) {
+                    openAppList(action: .chooseIPA)
+                }
+                homeActionCard(title: "在线安装", subtitle: "输入安装链接", symbol: "link", tint: .purple) {
+                    openAppList(action: .installFromURL)
+                }
+                homeActionCard(title: "内置浏览器", subtitle: "浏览与下载", symbol: "safari.fill", tint: .teal) {
+                    openAppList(action: .openBrowser)
+                }
+                homeActionCard(title: "应用管理", subtitle: "查看已安装应用", symbol: "square.stack.3d.up.fill", tint: .orange) {
+                    sharedModel.selectedTab = .apps
+                }
+            }
+            .padding(.vertical, 5)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 8, trailing: 16))
+        } header: {
+            Text("快捷入口")
+        }
+    }
+
+    private func homeActionCard(title: String, subtitle: String, symbol: String, tint: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Image(systemName: symbol)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(tint)
+                    .frame(width: 38, height: 38)
+                    .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Text(subtitle)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, minHeight: 66, alignment: .leading)
+            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 17, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.045), lineWidth: 1)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
+        }
+        .buttonStyle(LCMotionButtonStyle())
+        .accessibilityElement(children: .combine)
     }
 
     private var quickLaunch: some View {
