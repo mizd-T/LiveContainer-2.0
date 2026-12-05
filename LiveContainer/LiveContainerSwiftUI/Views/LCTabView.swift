@@ -28,6 +28,21 @@ private struct LCTabBarVisibility: ViewModifier {
     }
 }
 
+// A restrained press response shared by SwiftUI controls across LiveContainer.
+private struct LCMotionButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.965 : 1)
+            .opacity(configuration.isPressed ? 0.82 : 1)
+            .animation(
+                reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.68),
+                value: configuration.isPressed
+            )
+    }
+}
+
 
 struct LCTabView: View {
     @State var errorShow = false
@@ -40,6 +55,7 @@ struct LCTabView: View {
     @EnvironmentObject var sceneDelegate: SceneDelegate
     @State var shouldToggleMainWindowOpen = false
     @Environment(\.scenePhase) var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject var downloadHelper = DownloadHelper()
 
     let pub = NotificationCenter.default.publisher(for: UIScene.didDisconnectNotification)
@@ -65,8 +81,9 @@ struct LCTabView: View {
                 .tag(LCTabIdentifier.settings)
         }
         .modifier(LCTabBarVisibility(isHidden: hasOpenContainerApp))
-        .animation(.spring(response: 0.34, dampingFraction: 0.86), value: sharedModel.selectedTab)
-        .animation(.spring(response: 0.32, dampingFraction: 0.84), value: hasOpenContainerApp)
+        .buttonStyle(LCMotionButtonStyle())
+        .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.86), value: sharedModel.selectedTab)
+        .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.84), value: hasOpenContainerApp)
         .onAppear {
             hasOpenContainerApp = MultitaskManager.isMultitasking()
         }
@@ -74,7 +91,7 @@ struct LCTabView: View {
             NotificationCenter.default.publisher(for: .lcMultitaskContainerStateDidChange)
                 .receive(on: DispatchQueue.main)
         ) { _ in
-            withAnimation(.spring(response: 0.32, dampingFraction: 0.84)) {
+            withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.84)) {
                 hasOpenContainerApp = MultitaskManager.isMultitasking()
             }
         }
@@ -323,7 +340,9 @@ struct LCTabView: View {
 
 struct LCHomeView: View {
     @EnvironmentObject private var sharedModel: SharedModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("darkModeIcon", store: LCUtils.appGroupUserDefault) private var darkModeIcon = false
+    @State private var hasShownContent = false
 
     var body: some View {
         NavigationView {
@@ -335,6 +354,18 @@ struct LCHomeView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .opacity(hasShownContent || reduceMotion ? 1 : 0)
+            .offset(y: hasShownContent || reduceMotion ? 0 : 8)
+            .onAppear {
+                guard !hasShownContent else { return }
+                if reduceMotion {
+                    hasShownContent = true
+                } else {
+                    withAnimation(.spring(response: 0.52, dampingFraction: 0.9).delay(0.03)) {
+                        hasShownContent = true
+                    }
+                }
+            }
             .navigationTitle("LiveContainer")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
@@ -410,7 +441,8 @@ struct LCHomeView: View {
                         }
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .buttonStyle(LCMotionButtonStyle())
                     .accessibilityLabel("启动 \(app.displayName)")
                 }
 
