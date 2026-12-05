@@ -42,6 +42,7 @@ struct LCAppSettingsView: View {
     @State private var selectUnusedContainerSheetShow = false
     
     @EnvironmentObject private var sharedModel : SharedModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     
     init(model: LCAppModel) {
         self.appInfo = model.appInfo
@@ -57,7 +58,7 @@ Section {
             .scaledToFit()
             .frame(width: 60, height: 60)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .scaleEffect(iconPreviewPulse ? 1.02 : 1)
+            .scaleEffect(iconPreviewPulse && !reduceMotion ? 1.02 : 1)
         VStack(alignment: .leading, spacing: 4) {
             Text("自定义应用图标")
                 .font(.headline)
@@ -81,7 +82,7 @@ Section {
             }
             appInfo.clearIconCache()
             model.iconOverrideRevision += 1
-            withAnimation(.spring(response: 0.42, dampingFraction: 0.76)) {
+            withAnimation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.76)) {
                 customIconPreview = nil
                 iconPreviewPulse = false
             }
@@ -103,12 +104,12 @@ Section {
             try data.write(to: URL(fileURLWithPath: customPath), options: .atomic)
             appInfo.clearIconCache()
             model.iconOverrideRevision += 1
-            withAnimation(.spring(response: 0.46, dampingFraction: 0.72)) {
+            withAnimation(reduceMotion ? nil : .spring(response: 0.46, dampingFraction: 0.72)) {
                 customIconPreview = UIImage(contentsOfFile: customPath)
                 iconPreviewPulse = true
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.42) {
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { iconPreviewPulse = false }
+                withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.8)) { iconPreviewPulse = false }
             }
         } catch {
             errorInfo = error.localizedDescription
