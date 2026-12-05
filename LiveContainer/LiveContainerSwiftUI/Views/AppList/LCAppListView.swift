@@ -131,7 +131,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                 })
                 .hidden()
                 
-                LazyVStack(spacing: 12) {
+                LazyVStack(spacing: 10) {
                     ForEach(filteredApps, id: \.self) { app in
                         LCAppBanner(appModel: app, delegate: self)
                     }
@@ -214,18 +214,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                 handleRequestedQuickLaunchApp()
             }
             
-            .background {
-                ZStack(alignment: .top) {
-                    Color(uiColor: .systemGroupedBackground)
-                    LinearGradient(
-                        colors: [Color.blue.opacity(0.07), Color.purple.opacity(0.045), Color.clear],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                    .frame(height: 320)
-                }
-                .ignoresSafeArea()
-            }
+            .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
             .navigationTitle("lc.appList.myApps".loc)
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
