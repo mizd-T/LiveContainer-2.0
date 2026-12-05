@@ -29,6 +29,7 @@ struct LCTweakFolderView : View {
     @State var tweakItems : [LCTweakItem]
     private var isRoot : Bool
     @EnvironmentObject private var sharedModel: SharedModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     
     @State private var errorShow = false
     @State private var errorInfo = ""
@@ -139,6 +140,7 @@ struct LCTweakFolderView : View {
                 }
             }
         }
+        .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.86), value: tweakItems)
         .navigationTitle(isRoot ? "lc.tabView.tweaks".loc : baseUrl.lastPathComponent)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
