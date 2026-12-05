@@ -11,6 +11,7 @@ on:
     branches:
       - "restore/ui-and-app-group-entitlements"
       - "redesign/apple-native-ui"
+      - "redesign/global-motion"
     paths:
       - "LiveContainer/**"
       - "SideStore-Upstream/**"
