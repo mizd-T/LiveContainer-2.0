@@ -136,7 +136,6 @@ final class LCAppBannerRootView: UIView {
         let icon = appInfo.iconIsDarkIcon(darkModeIcon) ?? UIImage()
         let mainColor = Self.extractMainHueColor(appInfo: appInfo, icon: icon, darkModeIcon: darkModeIcon)
         let accentColor = dynamicColors ? mainColor : (UIColor(named: "FontColor") ?? .systemBlue)
-        let textColor = Self.readableTextColor(for: accentColor, traitCollection: traitCollection)
 
         iconImageView.image = icon
         nameLabel.text = model.displayName
@@ -227,37 +226,7 @@ final class LCAppBannerRootView: UIView {
         return color
     }
 
-    private static func readableTextColor(for color: UIColor, traitCollection: UITraitCollection) -> UIColor {
-        let resolvedColor = color.resolvedColor(with: traitCollection)
-        let systemBackground = UIColor.systemBackground.resolvedColor(with: traitCollection)
-        var red: CGFloat = 0
-        var green: CGFloat = 0
-        var blue: CGFloat = 0
-        var alpha: CGFloat = 0
-        var backgroundRed: CGFloat = 0
-        var backgroundGreen: CGFloat = 0
-        var backgroundBlue: CGFloat = 0
-        var backgroundAlpha: CGFloat = 0
-        resolvedColor.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
-        systemBackground.getRed(
-            &backgroundRed,
-            green: &backgroundGreen,
-            blue: &backgroundBlue,
-            alpha: &backgroundAlpha
-        )
 
-        red = 0.5 * red + 0.5 * backgroundRed
-        green = 0.5 * green + 0.5 * backgroundGreen
-        blue = 0.5 * blue + 0.5 * backgroundBlue
-        let brightness = 0.2126 * red + 0.7152 * green + 0.0722 * blue
-        let offset: CGFloat = brightness < 0.5 ? 0.4 : -0.4
-        return UIColor(
-            red: min(max(red + offset, 0), 1),
-            green: min(max(green + offset, 0), 1),
-            blue: min(max(blue + offset, 0), 1),
-            alpha: 1
-        )
-    }
 }
 
 private final class LCAppBannerBadgeView: UIView {
