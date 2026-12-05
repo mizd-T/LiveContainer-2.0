@@ -33,7 +33,7 @@ private struct LCTabBarMaterialModifier: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 16.0, *) {
             content
-                .toolbarBackground(.ultraThinMaterial, for: .tabBar)
+                .toolbarBackground(Color(uiColor: .systemBackground), for: .tabBar)
                 .toolbarBackground(.visible, for: .tabBar)
         } else {
             content
@@ -75,21 +75,21 @@ struct LCTabView: View {
     var body: some View {
         TabView(selection: $sharedModel.selectedTab) {
             LCHomeView()
-                .tabItem { Label("首页", systemImage: "house.fill") }
+                .tabItem { Label("首页", systemImage: "house") }
                 .tag(LCTabIdentifier.home)
 
             LCAppListView()
-                .tabItem { Label("lc.tabView.apps".loc, systemImage: "square.stack.3d.up.fill") }
+                .tabItem { Label("lc.tabView.apps".loc, systemImage: "square.stack.3d.up") }
                 .tag(LCTabIdentifier.apps)
 
             if DataManager.shared.model.multiLCStatus != 2 {
                 LCTweaksView()
-                    .tabItem { Label("lc.tabView.tweaks".loc, systemImage: "wrench.and.screwdriver") }
+                    .tabItem { Label("lc.tabView.tweaks".loc, systemImage: "puzzlepiece.extension") }
                     .tag(LCTabIdentifier.tweaks)
             }
 
             LCSettingsView()
-                .tabItem { Label("lc.tabView.settings".loc, systemImage: "gearshape.fill") }
+                .tabItem { Label("lc.tabView.settings".loc, systemImage: "gearshape") }
                 .tag(LCTabIdentifier.settings)
         }
         .modifier(LCTabBarVisibility(isHidden: hasOpenContainerApp))
@@ -403,62 +403,51 @@ struct LCHomeView: View {
 
     private var homeOverview: some View {
         Section {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .center, spacing: 12) {
-                    Image(systemName: "square.stack.3d.up.fill")
-                        .font(.system(size: 23, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 48, height: 48)
-                        .background(
-                            LinearGradient(
-                                colors: [Color.blue, Color.purple.opacity(0.88)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            in: RoundedRectangle(cornerRadius: 15, style: .continuous)
-                        )
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("签名与运行中心")
-                            .font(.title3.weight(.bold))
-                            .foregroundStyle(.primary)
-                        Text("SideStore + LiveContainer")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.title3)
-                        .foregroundStyle(.green)
-                        .accessibilityLabel("应用中心已就绪")
+            HStack(spacing: 12) {
+                Image(systemName: "square.stack.3d.up")
+                    .font(.system(size: 20, weight: .medium))
+                    .foregroundStyle(.secondary)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("签名与运行中心")
+                        .font(.headline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Text("SideStore + LiveContainer")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
 
-                HStack(spacing: 8) {
-                    Label("\(sharedModel.apps.count) 个应用", systemImage: "square.grid.2x2")
-                    Spacer()
-                    Text("快速管理与启动")
+                Spacer(minLength: 8)
+
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("\(sharedModel.apps.count)")
+                        .font(.title2.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(.primary)
+                    Text("个应用")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
                 }
-                .font(.caption.weight(.medium))
-                .foregroundStyle(.secondary)
             }
-            .padding(.vertical, 7)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 16))
+            .padding(.vertical, 6)
         }
     }
 
     private var quickActions: some View {
         Section {
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                homeActionCard(title: "导入 IPA", subtitle: "从文件安装", symbol: "square.and.arrow.down.fill", tint: .blue) {
+            LazyVGrid(
+                columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
+                spacing: 10
+            ) {
+                homeActionCard(title: "导入 IPA", subtitle: "从文件安装", symbol: "square.and.arrow.down") {
                     openAppList(action: .chooseIPA)
                 }
-                homeActionCard(title: "在线安装", subtitle: "输入安装链接", symbol: "link", tint: .purple) {
+                homeActionCard(title: "在线安装", subtitle: "输入安装链接", symbol: "link") {
                     openAppList(action: .installFromURL)
                 }
-                homeActionCard(title: "内置浏览器", subtitle: "浏览与下载", symbol: "safari.fill", tint: .teal) {
+                homeActionCard(title: "内置浏览器", subtitle: "浏览与下载", symbol: "safari") {
                     openAppList(action: .openBrowser)
                 }
-                homeActionCard(title: "应用管理", subtitle: "查看已安装应用", symbol: "square.stack.3d.up.fill", tint: .orange) {
+                homeActionCard(title: "应用管理", subtitle: "查看已安装应用", symbol: "square.stack.3d.up") {
                     sharedModel.selectedTab = .apps
                 }
             }
@@ -470,14 +459,14 @@ struct LCHomeView: View {
         }
     }
 
-    private func homeActionCard(title: String, subtitle: String, symbol: String, tint: Color, action: @escaping () -> Void) -> some View {
+    private func homeActionCard(title: String, subtitle: String, symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 10) {
                 Image(systemName: symbol)
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(tint)
-                    .frame(width: 38, height: 38)
-                    .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .font(.system(size: 19, weight: .regular))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 24)
+
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
                         .font(.subheadline.weight(.semibold))
@@ -487,16 +476,17 @@ struct LCHomeView: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
+
                 Spacer(minLength: 0)
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 66, alignment: .leading)
-            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 17, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 17, style: .continuous)
-                    .strokeBorder(Color.primary.opacity(0.045), lineWidth: 1)
-            }
-            .contentShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 13)
+            .frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
+            .background(
+                Color(uiColor: .secondarySystemGroupedBackground),
+                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(LCMotionButtonStyle())
         .accessibilityElement(children: .combine)

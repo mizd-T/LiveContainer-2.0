@@ -452,20 +452,11 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
 
 
     private var appLibraryOverview: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                Image(systemName: "square.stack.3d.up.fill")
-                    .font(.system(size: 21, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 46, height: 46)
-                    .background(
-                        LinearGradient(
-                            colors: [.blue, .purple.opacity(0.88)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    )
+        VStack(alignment: .leading, spacing: 11) {
+            HStack(spacing: 10) {
+                Image(systemName: "square.stack.3d.up")
+                    .font(.system(size: 19, weight: .medium))
+                    .foregroundStyle(.secondary)
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text("应用库总览")
@@ -480,7 +471,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
 
                 VStack(alignment: .trailing, spacing: 2) {
                     Text("\(sharedModel.apps.count)")
-                        .font(.title2.weight(.bold).monospacedDigit())
+                        .font(.title2.weight(.semibold).monospacedDigit())
                         .foregroundStyle(.primary)
                     Text("已安装")
                         .font(.caption2)
@@ -488,7 +479,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                 }
             }
 
-            HStack(spacing: 16) {
+            HStack(spacing: 14) {
                 appLibraryMetric(
                     title: "当前显示",
                     value: "\(filteredApps.count)",
@@ -499,7 +490,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                     appLibraryMetric(
                         title: "隐藏应用",
                         value: sharedModel.isHiddenAppUnlocked ? "\(filteredHiddenApps.count)" : "已锁定",
-                        symbol: "lock.fill"
+                        symbol: "lock"
                     )
                 } else {
                     appLibraryMetric(
@@ -510,24 +501,13 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                 }
             }
         }
-        .padding(15)
-        .background {
-            RoundedRectangle(cornerRadius: 21, style: .continuous)
-                .fill(Color(uiColor: .secondarySystemGroupedBackground))
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: 21, style: .continuous)
-                .strokeBorder(
-                    LinearGradient(
-                        colors: [.blue.opacity(0.22), .purple.opacity(0.14)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1
-                )
-        }
+        .padding(14)
+        .background(
+            Color(uiColor: .secondarySystemGroupedBackground),
+            in: RoundedRectangle(cornerRadius: 17, style: .continuous)
+        )
         .padding(.horizontal, 16)
-        .padding(.top, 12)
+        .padding(.top, 10)
         .padding(.bottom, 2)
     }
 
@@ -535,7 +515,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
         HStack(spacing: 6) {
             Image(systemName: symbol)
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(.blue)
+                .foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.caption2)

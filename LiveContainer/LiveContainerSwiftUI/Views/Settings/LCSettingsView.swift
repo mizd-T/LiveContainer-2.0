@@ -100,17 +100,8 @@ struct LCSettingsView: View {
                 Section {
                     HStack(spacing: 13) {
                         Image(systemName: "slider.horizontal.3")
-                            .font(.system(size: 21, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 46, height: 46)
-                            .background(
-                                LinearGradient(
-                                    colors: [.blue, .purple.opacity(0.9)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            )
+                            .font(.system(size: 19, weight: .medium))
+                            .foregroundStyle(.secondary)
                         VStack(alignment: .leading, spacing: 3) {
                             Text("运行环境与偏好")
                                 .font(.headline.weight(.semibold))
@@ -119,15 +110,9 @@ struct LCSettingsView: View {
                                 .foregroundStyle(.secondary)
                         }
                         Spacer(minLength: 6)
-                        Text(certificateDataFound ? "证书就绪" : "待配置")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(certificateDataFound ? Color.green : Color.secondary)
-                            .padding(.horizontal, 9)
-                            .padding(.vertical, 6)
-                            .background(
-                                (certificateDataFound ? Color.green : Color.secondary).opacity(0.10),
-                                in: Capsule()
-                            )
+                        Text(certificateDataFound ? "证书已导入" : "未导入证书")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 5)
                     .listRowBackground(Color.clear)

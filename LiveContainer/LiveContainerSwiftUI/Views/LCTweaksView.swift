@@ -83,12 +83,11 @@ struct LCTweakFolderView : View {
 
     @ViewBuilder
     private func moduleMetric(title: String, count: Int, symbol: String) -> some View {
-        HStack(spacing: 9) {
+        HStack(spacing: 8) {
             Image(systemName: symbol)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(.blue)
-                .frame(width: 32, height: 32)
-                .background(Color.blue.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .font(.system(size: 14, weight: .regular))
+                .foregroundStyle(.secondary)
+
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.caption)
@@ -97,22 +96,21 @@ struct LCTweakFolderView : View {
                     .font(.headline.weight(.semibold).monospacedDigit())
                     .foregroundStyle(.primary)
             }
+
             Spacer(minLength: 0)
         }
-        .padding(10)
-        .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.vertical, 8)
+        .padding(.horizontal, 4)
+        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
     }
 
     var body: some View {
         List {
             Section {
                 HStack(spacing: 14) {
-                    Image(systemName: "puzzlepiece.extension.fill")
-                        .font(.system(size: 25, weight: .semibold))
-                        .foregroundStyle(.blue)
-                        .frame(width: 48, height: 48)
-                        .background(Color.blue.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    Image(systemName: "puzzlepiece.extension")
+                        .font(.system(size: 19, weight: .medium))
+                        .foregroundStyle(.secondary)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(isRoot ? "全局模块" : "应用专属模块")
                             .font(.headline)
