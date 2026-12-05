@@ -68,9 +68,65 @@ struct LCTweakFolderView : View {
         }
     }
 
+    private var enabledModuleCount: Int {
+        tweakItems.filter { $0.isEnabled && ($0.isTweak || $0.isFramework) }.count
+    }
+
+    @ViewBuilder
+    private func moduleMetric(title: String, count: Int, symbol: String) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: symbol).font(.caption)
+            Text(title).font(.caption)
+            Text("\(count)").font(.caption.weight(.semibold))
+        }
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     var body: some View {
         List {
             Section {
+                HStack(spacing: 14) {
+                    Image(systemName: "puzzlepiece.extension.fill")
+                        .font(.system(size: 25, weight: .semibold))
+                        .foregroundStyle(.blue)
+                        .frame(width: 48, height: 48)
+                        .background(Color.blue.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(isRoot ? "全局模块" : "应用专属模块")
+                            .font(.headline)
+                        Text("\(enabledModuleCount) 个已启用 · \(tweakItems.count) 个项目")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, 5)
+                HStack(spacing: 8) {
+                    moduleMetric(title: "动态库", count: tweakItems.filter { $0.isTweak }.count, symbol: "building.2")
+                    moduleMetric(title: "Framework", count: tweakItems.filter { $0.isFramework }.count, symbol: "shippingbox")
+                    moduleMetric(title: "文件夹", count: tweakItems.filter { $0.isFolder && !$0.isFramework }.count, symbol: "folder")
+                }
+                .padding(.vertical, 4)
+            }
+
+            Section {
+                if tweakItems.isEmpty {
+                    VStack(spacing: 9) {
+                        Image(systemName: "puzzlepiece.extension")
+                            .font(.system(size: 30))
+                            .foregroundStyle(.tertiary)
+                        Text("还没有模块")
+                            .font(.headline)
+                        Text("点击右上角 + 导入 dylib 或 Framework，也可以新建文件夹。")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 24)
+                    .listRowBackground(Color.clear)
+                }
                 ForEach(tweakItems, id:\.self) { tweakItem in
                     HStack {
                         Group {
