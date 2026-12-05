@@ -336,6 +336,37 @@ final class LCAppBannerRunControl: UIControl {
         accessibilityLabel = "lc.appBanner.run".loc
     }
 
+    override func beginTracking(_ touch: UITouch, with event: UIEvent?) -> Bool {
+        let shouldTrack = super.beginTracking(touch, with: event)
+        if shouldTrack {
+            animatePress(isPressed: true)
+        }
+        return shouldTrack
+    }
+
+    override func endTracking(_ touch: UITouch?, with event: UIEvent?) {
+        animatePress(isPressed: false)
+        super.endTracking(touch, with: event)
+    }
+
+    override func cancelTracking(with event: UIEvent?) {
+        animatePress(isPressed: false)
+        super.cancelTracking(with: event)
+    }
+
+    private func animatePress(isPressed: Bool) {
+        UIView.animate(
+            withDuration: isPressed ? 0.12 : 0.24,
+            delay: 0,
+            usingSpringWithDamping: isPressed ? 0.72 : 0.78,
+            initialSpringVelocity: 0,
+            options: [.beginFromCurrentState, .allowUserInteraction]
+        ) {
+            self.transform = isPressed ? CGAffineTransform(scaleX: 0.94, y: 0.94) : .identity
+            self.alpha = isPressed ? 0.84 : 1
+        }
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
         layer.cornerRadius = bounds.height / 2
