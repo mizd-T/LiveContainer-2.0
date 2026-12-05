@@ -372,7 +372,6 @@ struct LCHomeView: View {
                 }
             }
             .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
             .background(Color(uiColor: .systemGroupedBackground))
             .opacity(hasShownContent || reduceMotion ? 1 : 0)
             .offset(y: hasShownContent || reduceMotion ? 0 : 8)
