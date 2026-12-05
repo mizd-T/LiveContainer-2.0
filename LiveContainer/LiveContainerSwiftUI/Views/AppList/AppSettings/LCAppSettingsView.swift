@@ -120,7 +120,6 @@ Section {
         }
     }
 }
-    }
     .onAppear {
         guard let customPath = appInfo.customIconPath() else {
             customIconPreview = nil
@@ -129,6 +128,7 @@ Section {
         }
         hasCustomIcon = FileManager.default.fileExists(atPath: customPath)
         customIconPreview = UIImage(contentsOfFile: customPath)
+    }
     }
 
     var body: some View {
