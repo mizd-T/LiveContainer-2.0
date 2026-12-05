@@ -77,6 +77,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
     
     @EnvironmentObject private var sharedModel : SharedModel
     @EnvironmentObject private var sharedAppSortManager : LCAppSortManager
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     
     @AppStorage("LCMultitaskMode", store: LCUtils.appGroupUserDefault) var multitaskMode: MultitaskMode = .virtualWindow
     @AppStorage("darkModeIcon", store: LCUtils.appGroupUserDefault) private var darkModeIcon = false
@@ -139,7 +140,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 10)
-                .animation(searchContext.isTyping ? nil : .spring(response: 0.34, dampingFraction: 0.86), value: filteredApps)
+                .animation((searchContext.isTyping || reduceMotion) ? nil : .spring(response: 0.34, dampingFraction: 0.86), value: filteredApps)
 
                 VStack {
                     if LCUtils.appGroupUserDefault.bool(forKey: "LCStrictHiding") {
@@ -159,7 +160,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                             }
                             .padding()
                             .transition(.opacity)
-                            .animation(searchContext.isTyping ? nil : .easeInOut, value: filteredHiddenApps)
+                            .animation((searchContext.isTyping || reduceMotion) ? nil : .easeInOut(duration: 0.22), value: filteredHiddenApps)
                             
                             if sharedModel.hiddenApps.count == 0 {
                                 Text("lc.appList.hideAppTip".loc)
@@ -180,24 +181,24 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                                     LCAppSkeletonBanner()
                                 }
                             }
-                            .animation(.easeInOut, value: sharedModel.isHiddenAppUnlocked)
+                            .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: sharedModel.isHiddenAppUnlocked)
                             .onTapGesture {
                                 Task { await authenticateUser() }
                             }
                         }
                         .padding()
-                        .animation(searchContext.isTyping ? nil : .easeInOut, value: filteredHiddenApps)
+                        .animation((searchContext.isTyping || reduceMotion) ? nil : .easeInOut(duration: 0.22), value: filteredHiddenApps)
                     }
 
                     let appCount = sharedModel.isHiddenAppUnlocked ? filteredApps.count + filteredHiddenApps.count : filteredApps.count
                     Text(appCount > 0 || searchContext.debouncedQuery != "" ? "lc.appList.appCounter %lld".localizeWithFormat(appCount) : (sharedModel.multiLCStatus == 2 ? "lc.appList.convertToSharedToShowInLC2".loc : "lc.appList.installTip".loc))
                         .padding(.horizontal)
                         .foregroundStyle(.gray)
-                        .animation(searchContext.isTyping ? nil : .easeInOut, value: appCount)
+                        .animation((searchContext.isTyping || reduceMotion) ? nil : .easeInOut(duration: 0.2), value: appCount)
                         .onTapGesture(count: 3) {
                             Task { await authenticateUser() }
                         }
-                }.animation(searchContext.isTyping ? nil : .easeInOut, value: LCUtils.appGroupUserDefault.bool(forKey: "LCStrictHiding"))
+                }.animation((searchContext.isTyping || reduceMotion) ? nil : .easeInOut(duration: 0.24), value: LCUtils.appGroupUserDefault.bool(forKey: "LCStrictHiding"))
 
                 if sharedModel.multiLCStatus == 2 {
                     Text("lc.appList.manageInPrimaryTip".loc).foregroundStyle(.gray).padding()
