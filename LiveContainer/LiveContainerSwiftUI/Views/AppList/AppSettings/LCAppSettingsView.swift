@@ -57,9 +57,7 @@ Section {
             .scaledToFit()
             .frame(width: 60, height: 60)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .scaleEffect(iconPreviewPulse ? 1.055 : 1)
-            .rotationEffect(.degrees(iconPreviewPulse ? 2 : 0))
-            .shadow(color: .blue.opacity(iconPreviewPulse ? 0.18 : 0.04), radius: iconPreviewPulse ? 10 : 3, y: 3)
+            .scaleEffect(iconPreviewPulse ? 1.02 : 1)
         VStack(alignment: .leading, spacing: 4) {
             Text("自定义应用图标")
                 .font(.headline)
@@ -74,7 +72,7 @@ Section {
             Label("选择", systemImage: "photo")
                 .font(.subheadline.weight(.semibold))
         }
-        .buttonStyle(LCIconPickerButtonStyle())
+        .buttonStyle(.borderedProminent)
     }
     if customIconPreview != nil {
         Button(role: .destructive) {
@@ -127,7 +125,7 @@ Section {
                     Text("lc.appSettings.bundleId".loc)
                     Spacer()
                     Text(appInfo.relativeBundlePath)
-                        .foregroundColor(.gray)
+                        .foregroundStyle(.secondary)
                         .multilineTextAlignment(.trailing)
                         .textSelection(.enabled)
                 }
@@ -135,7 +133,7 @@ Section {
                     Text("lc.appSettings.remark".loc)
                     Spacer()
                     TextField("lc.appSettings.remarkPlaceholder".loc, text: $model.uiRemark)
-                        .foregroundColor(.gray)
+                        .foregroundStyle(.secondary)
                         .multilineTextAlignment(.trailing)
                 }
                 if !model.uiIsShared {
@@ -163,7 +161,7 @@ Section {
                             .foregroundColor(.primary)
                         Spacer()
                         Text(model.uiTweakFolder == nil ? "lc.common.none".loc : model.uiTweakFolder!)
-                            .foregroundColor(.gray)
+                            .foregroundStyle(.secondary)
                             .multilineTextAlignment(.trailing)
                     }
                 }
@@ -186,13 +184,11 @@ Section {
             customIconSection
 
             Section {
-                List{
-                    ForEach(model.uiContainers.indices, id:\.self) { i in
-                        NavigationLink {
-                            LCContainerView(container: model.uiContainers[i], uiDefaultDataFolder: $model.uiDefaultDataFolder, delegate: self)
-                        } label: {
-                            Text(model.uiContainers[i].name)
-                        }
+                ForEach(model.uiContainers.indices, id: \.self) { i in
+                    NavigationLink {
+                        LCContainerView(container: model.uiContainers[i], uiDefaultDataFolder: $model.uiDefaultDataFolder, delegate: self)
+                    } label: {
+                        Text(model.uiContainers[i].name)
                     }
                 }
                 if(model.uiContainers.count < SharedModel.keychainAccessGroupCount) {
@@ -244,12 +240,12 @@ Section {
                                 model.jitLaunchScriptJs = nil
                             }) {
                                 Image(systemName: "xmark.circle.fill")
-                                    .foregroundColor(.gray)
+                                    .foregroundStyle(.secondary)
                             }
                             .buttonStyle(BorderlessButtonStyle())
                         } else {
                             Text("No file selected")
-                                .foregroundColor(.gray)
+                                .foregroundStyle(.secondary)
                         }
                         Button(action: {
                             // This will trigger the file picker
@@ -1002,20 +998,5 @@ private struct LCAppCustomIconPicker: UIViewControllerRepresentable {
             onPick(nil)
             picker.dismiss(animated: true)
         }
-    }
-}
-
-private struct LCIconPickerButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .padding(.horizontal, 13)
-            .padding(.vertical, 9)
-            .background {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Color.accentColor.opacity(configuration.isPressed ? 0.72 : 1))
-            }
-            .foregroundColor(.white)
-            .scaleEffect(configuration.isPressed ? 0.94 : 1)
-            .animation(.spring(response: 0.26, dampingFraction: 0.62), value: configuration.isPressed)
     }
 }
