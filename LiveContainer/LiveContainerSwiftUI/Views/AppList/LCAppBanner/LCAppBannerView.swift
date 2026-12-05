@@ -355,6 +355,12 @@ final class LCAppBannerRunControl: UIControl {
     }
 
     private func animatePress(isPressed: Bool) {
+        if UIAccessibility.isReduceMotionEnabled {
+            transform = .identity
+            alpha = isPressed ? 0.9 : 1
+            return
+        }
+
         UIView.animate(
             withDuration: isPressed ? 0.12 : 0.24,
             delay: 0,
