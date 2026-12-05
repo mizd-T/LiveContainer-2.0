@@ -42,10 +42,10 @@ final class LCAppBannerRootView: UIView {
     private func setupView() {
         isOpaque = false
         backgroundColor = .clear
-        layer.cornerRadius = 24
+        layer.cornerRadius = 18
         layer.cornerCurve = .continuous
-        layer.borderWidth = 0.55
-        layer.borderColor = UIColor.separator.withAlphaComponent(0.45).cgColor
+        layer.borderWidth = 0.35
+        layer.borderColor = UIColor.separator.withAlphaComponent(0.22).cgColor
         clipsToBounds = true
 
         visualBackgroundView.translatesAutoresizingMaskIntoConstraints = false
@@ -142,12 +142,12 @@ final class LCAppBannerRootView: UIView {
         nameLabel.text = model.displayName
         nameLabel.textColor = .label
         versionLabel.text = "\(model.version) - \(model.bundleIdentifier)"
-        versionLabel.textColor = textColor
+        versionLabel.textColor = .secondaryLabel
         remarkLabel.text = model.uiRemark
-        remarkLabel.textColor = textColor.withAlphaComponent(0.8)
+        remarkLabel.textColor = .secondaryLabel
         remarkLabel.isHidden = model.uiRemark.isEmpty
         containerLabel.text = model.uiSelectedContainer?.name ?? "lc.appBanner.noDataFolder".loc
-        containerLabel.textColor = textColor
+        containerLabel.textColor = .tertiaryLabel
 
         sharedBadge.isHidden = !model.uiIsShared
         sharedBadge.backgroundColor = UIColor(named: "BadgeColor") ?? .systemOrange
@@ -158,9 +158,7 @@ final class LCAppBannerRootView: UIView {
         bit32Badge.isHidden = !model.uiIs32bit
         bit32Badge.backgroundColor = UIColor(named: "32BitBadgeColor") ?? .systemBlue
 
-        visualBackgroundView.backgroundColor = dynamicColors
-            ? mainColor.withAlphaComponent(0.13)
-            : (UIColor(named: "AppBannerBG") ?? .secondarySystemBackground)
+        visualBackgroundView.backgroundColor = .secondarySystemGroupedBackground
         runControl.update(
             color: accentColor,
             isSigning: model.isSigningInProgress,
@@ -342,7 +340,7 @@ final class LCAppBannerRunControl: UIControl {
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         titleLabel.text = "lc.appBanner.run".loc
         titleLabel.textColor = .white
-        titleLabel.font = .systemFont(ofSize: 16, weight: .bold)
+        titleLabel.font = .systemFont(ofSize: 15, weight: .semibold)
         titleLabel.textAlignment = .center
         titleLabel.adjustsFontSizeToFitWidth = true
         titleLabel.minimumScaleFactor = 0.1
