@@ -10,6 +10,7 @@ on:
   push:
     branches:
       - "restore/ui-and-app-group-entitlements"
+      - "redesign/apple-native-ui"
     paths:
       - "LiveContainer/**"
       - "SideStore-Upstream/**"
