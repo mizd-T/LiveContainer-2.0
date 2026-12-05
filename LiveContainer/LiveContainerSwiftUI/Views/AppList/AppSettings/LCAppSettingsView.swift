@@ -36,6 +36,7 @@ struct LCAppSettingsView: View {
     
     @State private var showCustomIconPicker = false
     @State private var customIconPreview: UIImage? = nil
+    @State private var hasCustomIcon = false
     @State private var iconPreviewPulse = false
     @State private var errorShow = false
     @State private var errorInfo = ""
@@ -62,7 +63,7 @@ Section {
         VStack(alignment: .leading, spacing: 4) {
             Text("自定义应用图标")
                 .font(.headline)
-            Text(customIconPreview == nil ? "使用原始图标" : "已设置自定义图标")
+            Text(hasCustomIcon ? "已设置自定义图标" : "使用原始图标")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -75,7 +76,7 @@ Section {
         }
         .buttonStyle(.borderedProminent)
     }
-    if customIconPreview != nil {
+    if hasCustomIcon {
         Button(role: .destructive) {
             if let customPath = appInfo.customIconPath() {
                 try? FileManager.default.removeItem(atPath: customPath)
@@ -84,6 +85,7 @@ Section {
             model.iconOverrideRevision += 1
             withAnimation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.76)) {
                 customIconPreview = nil
+                hasCustomIcon = false
                 iconPreviewPulse = false
             }
         } label: {
@@ -106,6 +108,7 @@ Section {
             model.iconOverrideRevision += 1
             withAnimation(reduceMotion ? nil : .spring(response: 0.46, dampingFraction: 0.72)) {
                 customIconPreview = UIImage(contentsOfFile: customPath)
+                hasCustomIcon = true
                 iconPreviewPulse = true
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.42) {
@@ -117,6 +120,15 @@ Section {
         }
     }
 }
+    }
+    .onAppear {
+        guard let customPath = appInfo.customIconPath() else {
+            customIconPreview = nil
+            hasCustomIcon = false
+            return
+        }
+        hasCustomIcon = FileManager.default.fileExists(atPath: customPath)
+        customIconPreview = UIImage(contentsOfFile: customPath)
     }
 
     var body: some View {
