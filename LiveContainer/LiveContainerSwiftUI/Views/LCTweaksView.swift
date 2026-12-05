@@ -68,19 +68,40 @@ struct LCTweakFolderView : View {
         }
     }
 
+
     private var enabledModuleCount: Int {
         tweakItems.filter { $0.isEnabled && ($0.isTweak || $0.isFramework) }.count
     }
 
+    private var disabledModuleCount: Int {
+        tweakItems.filter { !$0.isEnabled && ($0.isTweak || $0.isFramework) }.count
+    }
+
+    private var moduleFolderCount: Int {
+        tweakItems.filter { $0.isFolder && !$0.isFramework }.count
+    }
+
     @ViewBuilder
     private func moduleMetric(title: String, count: Int, symbol: String) -> some View {
-        HStack(spacing: 5) {
-            Image(systemName: symbol).font(.caption)
-            Text(title).font(.caption)
-            Text("\(count)").font(.caption.weight(.semibold))
+        HStack(spacing: 9) {
+            Image(systemName: symbol)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(.blue)
+                .frame(width: 32, height: 32)
+                .background(Color.blue.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text("\(count)")
+                    .font(.headline.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(.primary)
+            }
+            Spacer(minLength: 0)
         }
-        .foregroundStyle(.secondary)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
+        .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     var body: some View {
@@ -95,19 +116,24 @@ struct LCTweakFolderView : View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(isRoot ? "全局模块" : "应用专属模块")
                             .font(.headline)
-                        Text("\(enabledModuleCount) 个已启用 · \(tweakItems.count) 个项目")
+                        Text("\(enabledModuleCount) 个已启用 · \(moduleFolderCount) 个文件夹 · \(tweakItems.count) 个项目")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 0)
                 }
                 .padding(.vertical, 5)
-                HStack(spacing: 8) {
+
+                LazyVGrid(
+                    columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)],
+                    spacing: 8
+                ) {
                     moduleMetric(title: "动态库", count: tweakItems.filter { $0.isTweak }.count, symbol: "building.2")
                     moduleMetric(title: "Framework", count: tweakItems.filter { $0.isFramework }.count, symbol: "shippingbox")
-                    moduleMetric(title: "文件夹", count: tweakItems.filter { $0.isFolder && !$0.isFramework }.count, symbol: "folder")
+                    moduleMetric(title: "已启用", count: enabledModuleCount, symbol: "checkmark.circle.fill")
+                    moduleMetric(title: "未启用", count: disabledModuleCount, symbol: "pause.circle.fill")
                 }
-                .padding(.vertical, 4)
+                .padding(.vertical, 5)
             }
 
             Section {
@@ -197,6 +223,7 @@ struct LCTweakFolderView : View {
             }
         }
         .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.86), value: tweakItems)
+        .listStyle(.insetGrouped)
         .navigationTitle(isRoot ? "lc.tabView.tweaks".loc : baseUrl.lastPathComponent)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

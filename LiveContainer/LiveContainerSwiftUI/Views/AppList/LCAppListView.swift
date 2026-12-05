@@ -132,6 +132,8 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                 })
                 .hidden()
                 
+                appLibraryOverview
+
                 LazyVStack(spacing: 10) {
                     ForEach(filteredApps, id: \.self) { app in
                         LCAppBanner(appModel: app, delegate: self)
@@ -447,6 +449,106 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
         }
 
     }
+
+
+    private var appLibraryOverview: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                Image(systemName: "square.stack.3d.up.fill")
+                    .font(.system(size: 21, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 46, height: 46)
+                    .background(
+                        LinearGradient(
+                            colors: [.blue, .purple.opacity(0.88)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    )
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("应用库总览")
+                        .font(.headline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Text("管理已安装应用与运行容器")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer(minLength: 8)
+
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("\(sharedModel.apps.count)")
+                        .font(.title2.weight(.bold).monospacedDigit())
+                        .foregroundStyle(.primary)
+                    Text("已安装")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            HStack(spacing: 16) {
+                appLibraryMetric(
+                    title: "当前显示",
+                    value: "\(filteredApps.count)",
+                    symbol: "square.grid.2x2"
+                )
+
+                if !sharedModel.hiddenApps.isEmpty {
+                    appLibraryMetric(
+                        title: "隐藏应用",
+                        value: sharedModel.isHiddenAppUnlocked ? "\(filteredHiddenApps.count)" : "已锁定",
+                        symbol: "lock.fill"
+                    )
+                } else {
+                    appLibraryMetric(
+                        title: "安装方式",
+                        value: "IPA · URL",
+                        symbol: "arrow.down.app"
+                    )
+                }
+            }
+        }
+        .padding(15)
+        .background {
+            RoundedRectangle(cornerRadius: 21, style: .continuous)
+                .fill(Color(uiColor: .secondarySystemGroupedBackground))
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: 21, style: .continuous)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [.blue.opacity(0.22), .purple.opacity(0.14)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1
+                )
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 12)
+        .padding(.bottom, 2)
+    }
+
+    private func appLibraryMetric(title: String, value: String, symbol: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: symbol)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.blue)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                Text(value)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     
     var JITEnablingModal : some View {
         NavigationView {

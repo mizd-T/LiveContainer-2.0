@@ -97,6 +97,43 @@ struct LCSettingsView: View {
     var body: some View {
         NavigationView {
             Form {
+                Section {
+                    HStack(spacing: 13) {
+                        Image(systemName: "slider.horizontal.3")
+                            .font(.system(size: 21, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 46, height: 46)
+                            .background(
+                                LinearGradient(
+                                    colors: [.blue, .purple.opacity(0.9)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            )
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("运行环境与偏好")
+                                .font(.headline.weight(.semibold))
+                            Text("证书、JIT、多任务与界面选项")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 6)
+                        Text(certificateDataFound ? "证书就绪" : "待配置")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(certificateDataFound ? .green : .secondary)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 6)
+                            .background(
+                                (certificateDataFound ? Color.green : Color.secondary).opacity(0.10),
+                                in: Capsule()
+                            )
+                    }
+                    .padding(.vertical, 5)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                }
+
                 if sharedModel.multiLCStatus != 2 {
                     Section{
                         if !certificateDataFound {
@@ -419,7 +456,7 @@ struct LCSettingsView: View {
                 .ignoresSafeArea()
             }
             .navigationBarTitle("lc.tabView.settings".loc)
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarTitleDisplayMode(.large)
             .alert("lc.common.error".loc, isPresented: $errorShow){
             } message: {
                 Text(errorInfo)
