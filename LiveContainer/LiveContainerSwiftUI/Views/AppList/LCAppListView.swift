@@ -100,7 +100,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
         } else {
             return apps.filter { app in
                 app.appInfo.displayName().localizedCaseInsensitiveContains(searchContext.debouncedQuery) ||
-                app.appInfo.bundleIdentifier()!.localizedCaseInsensitiveContains(searchContext.debouncedQuery)
+                (app.appInfo.bundleIdentifier() ?? "").localizedCaseInsensitiveContains(searchContext.debouncedQuery)
             }
         }
     }
@@ -143,6 +143,14 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                 .padding(.horizontal, 16)
                 .padding(.top, 10)
                 .animation((searchContext.isTyping || reduceMotion) ? nil : .spring(response: 0.34, dampingFraction: 0.86), value: filteredApps)
+
+                if !searchContext.debouncedQuery.isEmpty &&
+                    filteredApps.isEmpty &&
+                    (!sharedModel.isHiddenAppUnlocked || filteredHiddenApps.isEmpty) {
+                    ContentUnavailableView.search(text: searchContext.debouncedQuery)
+                        .padding(.top, 28)
+                        .transition(.opacity)
+                }
 
                 VStack {
                     if LCUtils.appGroupUserDefault.bool(forKey: "LCStrictHiding") {
