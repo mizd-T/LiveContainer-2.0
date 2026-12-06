@@ -147,9 +147,21 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                 if !searchContext.debouncedQuery.isEmpty &&
                     filteredApps.isEmpty &&
                     (!sharedModel.isHiddenAppUnlocked || filteredHiddenApps.isEmpty) {
-                    ContentUnavailableView.search(text: searchContext.debouncedQuery)
-                        .padding(.top, 28)
-                        .transition(.opacity)
+                    VStack(spacing: 8) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 27, weight: .regular))
+                            .foregroundStyle(.tertiary)
+                        Text("没有找到匹配的应用")
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                        Text("试试应用名称或 Bundle ID")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 28)
+                    .padding(.bottom, 20)
+                    .transition(.opacity)
                 }
 
                 VStack {
