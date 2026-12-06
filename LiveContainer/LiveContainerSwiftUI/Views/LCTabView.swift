@@ -31,7 +31,10 @@ private struct LCTabBarVisibility: ViewModifier {
 // A restrained press response shared by SwiftUI controls across LiveContainer.
 private struct LCTabBarMaterialModifier: ViewModifier {
     func body(content: Content) -> some View {
-        if #available(iOS 16.0, *) {
+        if #available(iOS 26.0, *) {
+            // Keep the system's floating Liquid Glass tab bar untouched.
+            content
+        } else if #available(iOS 16.0, *) {
             content
                 .toolbarBackground(Color(uiColor: .systemBackground), for: .tabBar)
                 .toolbarBackground(.visible, for: .tabBar)
@@ -428,7 +431,11 @@ struct LCHomeView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .padding(.vertical, 6)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 9)
+            .lcLiquidGlassSurface(cornerRadius: 17)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 7, trailing: 16))
         }
     }
 
@@ -482,10 +489,7 @@ struct LCHomeView: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 13)
             .frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
-            .background(
-                Color(uiColor: .secondarySystemGroupedBackground),
-                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-            )
+.lcLiquidGlassSurface(cornerRadius: 14, interactive: true)
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(LCMotionButtonStyle())

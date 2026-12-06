@@ -386,8 +386,17 @@ private extension AppBannerView
             
             self.button.style = .pill
             
-            self.backgroundEffectView.contentView.backgroundColor = UIColor(resource: .blurTint)
-            self.backgroundEffectView.backgroundColor = tintColor
+            if #available(iOS 26.0, *) {
+                let glassEffect = UIGlassEffect(style: .regular)
+                glassEffect.isInteractive = true
+                self.backgroundEffectView.effect = glassEffect
+                self.backgroundEffectView.contentView.backgroundColor = .clear
+                self.backgroundEffectView.backgroundColor = .clear
+            } else {
+                self.backgroundEffectView.effect = UIBlurEffect(style: .systemMaterial)
+                self.backgroundEffectView.contentView.backgroundColor = UIColor(resource: .blurTint)
+                self.backgroundEffectView.backgroundColor = tintColor
+            }
             
         case .source:
             self.directionalLayoutMargins.trailing = 20
@@ -399,11 +408,23 @@ private extension AppBannerView
             
             self.button.style = .custom
             
-            self.backgroundEffectView.contentView.backgroundColor = tintColor?.adjustedForDisplay
-            self.backgroundEffectView.backgroundColor = nil
+            if #available(iOS 26.0, *) {
+                let glassEffect = UIGlassEffect(style: .regular)
+                glassEffect.isInteractive = true
+                glassEffect.tintColor = tintColor?.adjustedForDisplay.withAlphaComponent(0.3)
+                self.backgroundEffectView.effect = glassEffect
+                self.backgroundEffectView.contentView.backgroundColor = .clear
+                self.backgroundEffectView.backgroundColor = .clear
+            } else {
+                self.backgroundEffectView.effect = UIBlurEffect(style: .systemThinMaterial)
+                self.backgroundEffectView.contentView.backgroundColor = tintColor?.adjustedForDisplay
+                self.backgroundEffectView.backgroundColor = nil
+            }
             
             #if !os(tvOS)
-            if let tintColor, tintColor.isTooBright
+            if #available(iOS 26.0, *) {
+                self.vibrancyView.effect = nil
+            } else if let tintColor, tintColor.isTooBright
             {
                 let textVibrancyEffect = UIVibrancyEffect(blurEffect: .init(style: .systemChromeMaterialLight), style: .fill)
                 self.vibrancyView.effect = textVibrancyEffect

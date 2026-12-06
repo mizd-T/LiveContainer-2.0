@@ -522,10 +522,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
             }
         }
         .padding(14)
-        .background(
-            Color(uiColor: .secondarySystemGroupedBackground),
-            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
-        )
+.lcLiquidGlassSurface(cornerRadius: 16)
         .padding(.horizontal, 16)
         .padding(.top, 10)
         .padding(.bottom, 2)

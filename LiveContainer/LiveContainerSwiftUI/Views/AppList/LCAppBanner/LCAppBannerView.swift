@@ -11,7 +11,7 @@ final class LCAppBannerRootView: UIView {
 
     let runControl = LCAppBannerRunControl()
 
-    private let visualBackgroundView = UIView()
+    private let visualBackgroundView = UIVisualEffectView(effect: nil)
     private let iconImageView = UIImageView()
     private let nameLabel = UILabel()
     private let versionLabel = UILabel()
@@ -44,8 +44,16 @@ final class LCAppBannerRootView: UIView {
         backgroundColor = .clear
         layer.cornerRadius = 18
         layer.cornerCurve = .continuous
-        layer.borderWidth = 0.35
-        layer.borderColor = UIColor.separator.withAlphaComponent(0.22).cgColor
+        if #available(iOS 26.0, *) {
+            let glassEffect = UIGlassEffect(style: .regular)
+            glassEffect.isInteractive = true
+            visualBackgroundView.effect = glassEffect
+            layer.borderWidth = 0
+        } else {
+            visualBackgroundView.effect = UIBlurEffect(style: .systemThinMaterial)
+            layer.borderWidth = 0.35
+            layer.borderColor = UIColor.separator.withAlphaComponent(0.22).cgColor
+        }
         clipsToBounds = true
 
         visualBackgroundView.translatesAutoresizingMaskIntoConstraints = false
@@ -157,7 +165,11 @@ final class LCAppBannerRootView: UIView {
         bit32Badge.isHidden = !model.uiIs32bit
         bit32Badge.backgroundColor = UIColor(named: "32BitBadgeColor") ?? .systemBlue
 
-        visualBackgroundView.backgroundColor = .secondarySystemGroupedBackground
+        if #available(iOS 26.0, *) {
+            visualBackgroundView.backgroundColor = .clear
+        } else {
+            visualBackgroundView.backgroundColor = .secondarySystemGroupedBackground
+        }
         runControl.update(
             color: accentColor,
             isSigning: model.isSigningInProgress,

@@ -112,8 +112,11 @@ struct LCSettingsView: View {
                         }
                         Spacer(minLength: 6)
                         Text(certificateDataFound ? "证书已导入" : "未导入证书")
-                            .font(.caption)
+                            .font(.caption.weight(.medium))
                             .foregroundStyle(.secondary)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 5)
+                            .lcLiquidGlassSurface(cornerRadius: 11)
                     }
                     .padding(.vertical, 5)
                     .listRowBackground(Color.clear)

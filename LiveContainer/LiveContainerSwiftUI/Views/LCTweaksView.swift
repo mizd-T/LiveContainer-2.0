@@ -100,8 +100,9 @@ struct LCTweakFolderView : View {
             Spacer(minLength: 0)
         }
         .padding(.vertical, 8)
-        .padding(.horizontal, 4)
+        .padding(.horizontal, 10)
         .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+        .lcLiquidGlassSurface(cornerRadius: 12)
     }
 
     var body: some View {
@@ -122,14 +123,16 @@ struct LCTweakFolderView : View {
                 }
                 .padding(.vertical, 5)
 
-                LazyVGrid(
-                    columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)],
-                    spacing: 8
-                ) {
-                    moduleMetric(title: "动态库", count: tweakItems.filter { $0.isTweak }.count, symbol: "building.2")
-                    moduleMetric(title: "Framework", count: tweakItems.filter { $0.isFramework }.count, symbol: "shippingbox")
-                    moduleMetric(title: "已启用", count: enabledModuleCount, symbol: "checkmark.circle.fill")
-                    moduleMetric(title: "未启用", count: disabledModuleCount, symbol: "pause.circle.fill")
+                LCLiquidGlassContainer(spacing: 12) {
+                    LazyVGrid(
+                        columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)],
+                        spacing: 8
+                    ) {
+                        moduleMetric(title: "动态库", count: tweakItems.filter { $0.isTweak }.count, symbol: "building.2")
+                        moduleMetric(title: "Framework", count: tweakItems.filter { $0.isFramework }.count, symbol: "shippingbox")
+                        moduleMetric(title: "已启用", count: enabledModuleCount, symbol: "checkmark.circle.fill")
+                        moduleMetric(title: "未启用", count: disabledModuleCount, symbol: "pause.circle.fill")
+                    }
                 }
                 .padding(.vertical, 5)
             }
