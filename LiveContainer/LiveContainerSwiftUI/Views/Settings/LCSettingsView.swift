@@ -53,6 +53,7 @@ struct LCSettingsView: View {
     @State var successInfo = ""
 
     @State private var certificateDataFound = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     
     @StateObject private var certificateImportAlert = YesNoHelper()
     @StateObject private var certificateImportFromBuiltInSideStoreAlert = YesNoHelper()
@@ -425,20 +426,12 @@ struct LCSettingsView: View {
             }
             .listStyle(.insetGrouped)
             .environment(\.defaultMinListRowHeight, 48)
-            .animation(.spring(response: 0.32, dampingFraction: 0.86), value: certificateDataFound)
-            .animation(.spring(response: 0.32, dampingFraction: 0.86), value: JITEnabler)
-            .animation(.spring(response: 0.32, dampingFraction: 0.86), value: sharedModel.developerMode)
+            .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.9), value: certificateDataFound)
+            .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.9), value: JITEnabler)
+            .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.9), value: sharedModel.developerMode)
             .background {
-                ZStack(alignment: .top) {
-                    Color(uiColor: .systemGroupedBackground)
-                    LinearGradient(
-                        colors: [Color.blue.opacity(0.075), Color.purple.opacity(0.04), Color.clear],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                    .frame(height: 360)
-                }
-                .ignoresSafeArea()
+                Color(uiColor: .systemGroupedBackground)
+                    .ignoresSafeArea()
             }
             .navigationBarTitle("lc.tabView.settings".loc)
             .navigationBarTitleDisplayMode(.large)

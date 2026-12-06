@@ -204,6 +204,7 @@ struct LCTweakFolderView : View {
                             Label("lc.common.delete".loc, systemImage: "trash")
                         }
                     }
+                    .transition(.opacity.combined(with: .scale(scale: 0.985)))
 
                 }.onDelete { indexSet in
                     deleteTweakItem(indexSet: indexSet)
@@ -220,7 +221,7 @@ struct LCTweakFolderView : View {
                 }
             }
         }
-        .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.86), value: tweakItems)
+        .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.9), value: tweakItems)
         .listStyle(.insetGrouped)
         .navigationTitle(isRoot ? "lc.tabView.tweaks".loc : baseUrl.lastPathComponent)
         .toolbar {

@@ -138,11 +138,11 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                     ForEach(filteredApps, id: \.self) { app in
                         LCAppBanner(appModel: app, delegate: self)
                     }
-                    .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
+                    .transition(.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.985)), removal: .opacity))
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 10)
-                .animation((searchContext.isTyping || reduceMotion) ? nil : .spring(response: 0.34, dampingFraction: 0.86), value: filteredApps)
+                .animation((searchContext.isTyping || reduceMotion) ? nil : .spring(response: 0.3, dampingFraction: 0.9), value: filteredApps)
 
                 if !searchContext.debouncedQuery.isEmpty &&
                     filteredApps.isEmpty &&
@@ -177,12 +177,12 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                                 ForEach(filteredHiddenApps, id: \.self) { app in
                                     LCAppBanner(appModel: app, delegate: self)
                                 }
-                                .transition(.scale)
+                                .transition(.opacity.combined(with: .scale(scale: 0.99)))
                                 
                             }
                             .padding()
                             .transition(.opacity)
-                            .animation((searchContext.isTyping || reduceMotion) ? nil : .easeInOut(duration: 0.22), value: filteredHiddenApps)
+                            .animation((searchContext.isTyping || reduceMotion) ? nil : .spring(response: 0.28, dampingFraction: 0.9), value: filteredHiddenApps)
                             
                             if sharedModel.hiddenApps.count == 0 {
                                 Text("lc.appList.hideAppTip".loc)
@@ -524,7 +524,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
         .padding(14)
         .background(
             Color(uiColor: .secondarySystemGroupedBackground),
-            in: RoundedRectangle(cornerRadius: 17, style: .continuous)
+            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
         )
         .padding(.horizontal, 16)
         .padding(.top, 10)

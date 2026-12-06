@@ -10,6 +10,7 @@ import Combine
 struct LCCustomSortView: View {
     @EnvironmentObject private var sharedModel: SharedModel
     @Environment(\.presentationMode) var presentationMode
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("darkModeIcon", store: LCUtils.appGroupUserDefault) var darkModeIcon = false
     
     // Local state for editing without modifying shared model
@@ -24,19 +25,19 @@ struct LCCustomSortView: View {
                         ForEach(localApps, id: \.self) { app in
                             HStack {
                                 IconImageView(icon: app.appInfo.iconIsDarkIcon(darkModeIcon))
-                                    .frame(width: 60, height: 60)
+                                    .frame(width: 52, height: 52)
                                     .clipShape(RoundedRectangle(cornerRadius: 16))
                                 
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(app.appInfo.displayName())
-                                        .font(.system(size: 16, weight: .bold))
+                                        .font(.system(size: 16, weight: .semibold))
                                         .lineLimit(1)
                                     Text("\(app.appInfo.version() ?? "?") - \(app.appInfo.bundleIdentifier() ?? "?")")
-                                        .font(.system(size: 12))
+                                        .font(.footnote)
                                         .foregroundColor(.secondary)
                                         .lineLimit(1)
                                     Text(app.uiSelectedContainer?.name ?? "lc.appBanner.noDataFolder".loc)
-                                        .font(.system(size: 10))
+                                        .font(.caption)
                                         .foregroundColor(.secondary)
                                         .lineLimit(1)
                                 }
@@ -45,7 +46,9 @@ struct LCCustomSortView: View {
                             .padding(.vertical, 4)
                         }
                         .onMove { source, destination in
-                            localApps.move(fromOffsets: source, toOffset: destination)
+                            withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.9)) {
+                                localApps.move(fromOffsets: source, toOffset: destination)
+                            }
                         }
                 }
                 
@@ -76,7 +79,9 @@ struct LCCustomSortView: View {
                             .padding(.vertical, 4)
                         }
                         .onMove { source, destination in
-                            localHiddenApps.move(fromOffsets: source, toOffset: destination)
+                            withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.9)) {
+                                localHiddenApps.move(fromOffsets: source, toOffset: destination)
+                            }
                         }
                     }
                 }

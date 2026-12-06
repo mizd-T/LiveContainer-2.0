@@ -46,10 +46,10 @@ private struct LCMotionButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.965 : 1)
-            .opacity(configuration.isPressed ? 0.82 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.985 : 1)
+            .opacity(configuration.isPressed && !reduceMotion ? 0.9 : 1)
             .animation(
-                reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.68),
+                reduceMotion ? nil : .spring(response: 0.2, dampingFraction: 0.82),
                 value: configuration.isPressed
             )
     }
@@ -380,7 +380,7 @@ struct LCHomeView: View {
                 if reduceMotion {
                     hasShownContent = true
                 } else {
-                    withAnimation(.spring(response: 0.52, dampingFraction: 0.9).delay(0.03)) {
+                    withAnimation(.spring(response: 0.44, dampingFraction: 0.92).delay(0.02)) {
                         hasShownContent = true
                     }
                 }
