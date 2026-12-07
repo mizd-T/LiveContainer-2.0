@@ -386,9 +386,13 @@ private extension AppBannerView
             
             self.button.style = .pill
             
-            if #available(iOS 26.0, *) {
+            if UIAccessibility.isReduceTransparencyEnabled {
+                self.backgroundEffectView.effect = nil
+                self.backgroundEffectView.contentView.backgroundColor = .secondarySystemGroupedBackground
+                self.backgroundEffectView.backgroundColor = .secondarySystemGroupedBackground
+            } else if #available(iOS 26.0, *) {
                 let glassEffect = UIGlassEffect(style: .regular)
-                glassEffect.isInteractive = true
+                glassEffect.isInteractive = !UIAccessibility.isReduceMotionEnabled
                 self.backgroundEffectView.effect = glassEffect
                 self.backgroundEffectView.contentView.backgroundColor = .clear
                 self.backgroundEffectView.backgroundColor = .clear
@@ -408,9 +412,13 @@ private extension AppBannerView
             
             self.button.style = .custom
             
-            if #available(iOS 26.0, *) {
+            if UIAccessibility.isReduceTransparencyEnabled {
+                self.backgroundEffectView.effect = nil
+                self.backgroundEffectView.contentView.backgroundColor = tintColor?.adjustedForDisplay
+                self.backgroundEffectView.backgroundColor = nil
+            } else if #available(iOS 26.0, *) {
                 let glassEffect = UIGlassEffect(style: .regular)
-                glassEffect.isInteractive = true
+                glassEffect.isInteractive = !UIAccessibility.isReduceMotionEnabled
                 glassEffect.tintColor = tintColor?.adjustedForDisplay.withAlphaComponent(0.3)
                 self.backgroundEffectView.effect = glassEffect
                 self.backgroundEffectView.contentView.backgroundColor = .clear

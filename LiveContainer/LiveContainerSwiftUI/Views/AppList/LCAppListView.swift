@@ -522,7 +522,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
             }
         }
         .padding(14)
-.lcLiquidGlassSurface(cornerRadius: 16)
+        .lcLiquidGlassSurface(cornerRadius: 16)
         .padding(.horizontal, 16)
         .padding(.top, 10)
         .padding(.bottom, 2)

@@ -44,16 +44,7 @@ final class LCAppBannerRootView: UIView {
         backgroundColor = .clear
         layer.cornerRadius = 18
         layer.cornerCurve = .continuous
-        if #available(iOS 26.0, *) {
-            let glassEffect = UIGlassEffect(style: .regular)
-            glassEffect.isInteractive = true
-            visualBackgroundView.effect = glassEffect
-            layer.borderWidth = 0
-        } else {
-            visualBackgroundView.effect = UIBlurEffect(style: .systemThinMaterial)
-            layer.borderWidth = 0.35
-            layer.borderColor = UIColor.separator.withAlphaComponent(0.22).cgColor
-        }
+        updateBackgroundMaterial()
         clipsToBounds = true
 
         visualBackgroundView.translatesAutoresizingMaskIntoConstraints = false
@@ -127,6 +118,26 @@ final class LCAppBannerRootView: UIView {
         ])
     }
 
+    private func updateBackgroundMaterial() {
+        if UIAccessibility.isReduceTransparencyEnabled {
+            visualBackgroundView.effect = nil
+            visualBackgroundView.backgroundColor = .secondarySystemGroupedBackground
+            layer.borderWidth = 0.35
+            layer.borderColor = UIColor.separator.withAlphaComponent(0.22).cgColor
+        } else if #available(iOS 26.0, *) {
+            let glassEffect = UIGlassEffect(style: .regular)
+            glassEffect.isInteractive = !UIAccessibility.isReduceMotionEnabled
+            visualBackgroundView.effect = glassEffect
+            visualBackgroundView.backgroundColor = .clear
+            layer.borderWidth = 0
+        } else {
+            visualBackgroundView.effect = UIBlurEffect(style: .systemThinMaterial)
+            visualBackgroundView.backgroundColor = .secondarySystemGroupedBackground
+            layer.borderWidth = 0.35
+            layer.borderColor = UIColor.separator.withAlphaComponent(0.22).cgColor
+        }
+    }
+
     private func configureLabel(_ label: UILabel, font: UIFont) {
         label.font = font
         label.numberOfLines = 1
@@ -165,11 +176,7 @@ final class LCAppBannerRootView: UIView {
         bit32Badge.isHidden = !model.uiIs32bit
         bit32Badge.backgroundColor = UIColor(named: "32BitBadgeColor") ?? .systemBlue
 
-        if #available(iOS 26.0, *) {
-            visualBackgroundView.backgroundColor = .clear
-        } else {
-            visualBackgroundView.backgroundColor = .secondarySystemGroupedBackground
-        }
+        updateBackgroundMaterial()
         runControl.update(
             color: accentColor,
             isSigning: model.isSigningInProgress,

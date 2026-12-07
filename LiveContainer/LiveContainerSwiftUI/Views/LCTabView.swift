@@ -441,21 +441,23 @@ struct LCHomeView: View {
 
     private var quickActions: some View {
         Section {
-            LazyVGrid(
-                columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
-                spacing: 10
-            ) {
-                homeActionCard(title: "导入 IPA", subtitle: "从文件安装", symbol: "square.and.arrow.down") {
-                    openAppList(action: .chooseIPA)
-                }
-                homeActionCard(title: "在线安装", subtitle: "输入安装链接", symbol: "link") {
-                    openAppList(action: .installFromURL)
-                }
-                homeActionCard(title: "内置浏览器", subtitle: "浏览与下载", symbol: "safari") {
-                    openAppList(action: .openBrowser)
-                }
-                homeActionCard(title: "应用管理", subtitle: "查看已安装应用", symbol: "square.stack.3d.up") {
-                    sharedModel.selectedTab = .apps
+            LCLiquidGlassContainer(spacing: 10) {
+                LazyVGrid(
+                    columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
+                    spacing: 10
+                ) {
+                    homeActionCard(title: "导入 IPA", subtitle: "从文件安装", symbol: "square.and.arrow.down") {
+                        openAppList(action: .chooseIPA)
+                    }
+                    homeActionCard(title: "在线安装", subtitle: "输入安装链接", symbol: "link") {
+                        openAppList(action: .installFromURL)
+                    }
+                    homeActionCard(title: "内置浏览器", subtitle: "浏览与下载", symbol: "safari") {
+                        openAppList(action: .openBrowser)
+                    }
+                    homeActionCard(title: "应用管理", subtitle: "查看已安装应用", symbol: "square.stack.3d.up") {
+                        sharedModel.selectedTab = .apps
+                    }
                 }
             }
             .padding(.vertical, 5)
@@ -489,7 +491,7 @@ struct LCHomeView: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 13)
             .frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
-.lcLiquidGlassSurface(cornerRadius: 14, interactive: true)
+            .lcLiquidGlassSurface(cornerRadius: 14, interactive: true)
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(LCMotionButtonStyle())

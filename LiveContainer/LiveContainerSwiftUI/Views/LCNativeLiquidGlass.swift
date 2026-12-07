@@ -12,15 +12,15 @@ struct LCLiquidGlassSurfaceModifier: ViewModifier {
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         Group {
-            if #available(iOS 26.0, *) {
+            if reduceTransparency {
+                content
+                    .background(Color(uiColor: .secondarySystemGroupedBackground), in: shape)
+                    .overlay(shape.strokeBorder(Color.primary.opacity(0.06), lineWidth: 0.7))
+            } else if #available(iOS 26.0, *) {
                 content.glassEffect(
                     isInteractive && !reduceMotion ? .regular.interactive() : .regular,
                     in: shape
                 )
-            } else if reduceTransparency {
-                content
-                    .background(Color(uiColor: .secondarySystemGroupedBackground), in: shape)
-                    .overlay(shape.strokeBorder(Color.primary.opacity(0.06), lineWidth: 0.7))
             } else {
                 content
                     .background(.ultraThinMaterial, in: shape)

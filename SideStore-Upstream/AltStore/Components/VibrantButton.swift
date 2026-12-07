@@ -87,9 +87,11 @@ class VibrantButton: UIButton
         if #available(iOS 15, *)
         {
             var backgroundConfig = UIBackgroundConfiguration.clear()
-            if #available(iOS 26.0, *) {
+            if UIAccessibility.isReduceTransparencyEnabled {
+                backgroundConfig.backgroundColor = .secondarySystemGroupedBackground
+            } else if #available(iOS 26.0, *) {
                 let glassEffect = UIGlassEffect(style: .regular)
-                glassEffect.isInteractive = true
+                glassEffect.isInteractive = !UIAccessibility.isReduceMotionEnabled
                 backgroundConfig.visualEffect = glassEffect
             } else {
                 backgroundConfig.visualEffect = blurEffect
@@ -124,7 +126,11 @@ class VibrantButton: UIButton
             self.insertSubview(blurView, at: 0)
         }
         
-        self.vibrancyView.effect = vibrancyEffect
+        if #available(iOS 26.0, *) {
+            self.vibrancyView.effect = nil
+        } else {
+            self.vibrancyView.effect = UIAccessibility.isReduceTransparencyEnabled ? nil : vibrancyEffect
+        }
         self.vibrancyView.isUserInteractionEnabled = false
         self.addSubview(self.vibrancyView, pinningEdgesWith: .zero)
     }
